@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Student Management System Pro | Ganesh Kumar</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+<header>
+  <div class="logo"><i class="fas fa-graduation-cap"></i><span>EduManager Pro</span></div>
+  <a href="../index.html" class="back"><i class="fas fa-arrow-left"></i> Back to Portfolio</a>
+</header>
+<main>
+  <div class="top">
+    <div><h1>Student Management System</h1><p>Full CRUD registry with analytics, pagination, bulk actions, CSV import/export &amp; undo.</p></div>
+    <div class="acts">
+      <button class="btn out" id="bulkDel" style="display:none"><i class="fas fa-trash"></i> Delete (<span id="selN">0</span>)</button>
+      <button class="btn out" id="impBtn"><i class="fas fa-file-import"></i> Import CSV</button>
+      <input type="file" id="impFile" accept=".csv" hidden/>
+      <button class="btn out" id="expBtn"><i class="fas fa-file-export"></i> Export CSV</button>
+      <button class="btn out" id="seedBtn"><i class="fas fa-sync-alt"></i> Reset</button>
+      <button class="btn pri" id="addBtn"><i class="fas fa-plus"></i> Add Student</button>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="card st"><div class="ic p"><i class="fas fa-users"></i></div><div><b id="sTot">0</b><small>Total Enrolled</small></div></div>
+    <div class="card st"><div class="ic b"><i class="fas fa-chart-line"></i></div><div><b id="sAvg">0</b><small>Avg CGPA</small></div></div>
+    <div class="card st"><div class="ic g"><i class="fas fa-award"></i></div><div><b id="sTop">0</b><small>Highest CGPA</small></div></div>
+    <div class="card st"><div class="ic a"><i class="fas fa-user-check"></i></div><div><b id="sAtt">0%</b><small>Avg Attendance</small></div></div>
+    <div class="card st"><div class="ic r"><i class="fas fa-triangle-exclamation"></i></div><div><b id="sRisk">0</b><small>At Risk</small></div></div>
+  </div>
+
+  <div class="charts">
+    <div class="card"><div class="ct">Students by Department</div><canvas id="cDept"></canvas></div>
+    <div class="card"><div class="ct">CGPA Distribution</div><canvas id="cGpa"></canvas></div>
+  </div>
+
+  <div class="card bar">
+    <div class="search"><i class="fas fa-search"></i><input id="q" placeholder="Search name, roll no, email...  ( press / )"/></div>
+    <div class="fg">
+      <select id="fDept" title="Department"></select>
+      <select id="fFee" title="Fee"><option value="ALL">Fee: All</option><option>Paid</option><option>Pending</option></select>
+      <select id="fShow" title="Show"><option value="ALL">Show: All</option><option value="risk">At Risk</option><option value="top">Toppers (9+)</option></select>
+      <select id="fPer" title="Rows"><option>5</option><option>10</option><option>25</option></select>
+    </div>
+  </div>
+
+  <div class="card tcard">
+    <div class="scroll"><table>
+      <thead><tr>
+        <th><input type="checkbox" id="chkAll" title="Select page"/></th>
+        <th data-sort="roll">Roll No <i class="fas fa-sort"></i></th>
+        <th data-sort="name">Student <i class="fas fa-sort"></i></th>
+        <th data-sort="dept">Department <i class="fas fa-sort"></i></th>
+        <th data-sort="semester">Semester <i class="fas fa-sort"></i></th>
+        <th data-sort="gpa">CGPA <i class="fas fa-sort"></i></th>
+        <th data-sort="attendance">Attendance <i class="fas fa-sort"></i></th>
+        <th data-sort="fee">Fee <i class="fas fa-sort"></i></th>
+        <th style="text-align:right;cursor:default">Actions</th>
+      </tr></thead>
+      <tbody id="tb"></tbody>
+    </table></div>
+    <div id="empty" class="empty" style="display:none"><i class="fas fa-folder-open"></i><h3>No Students Found</h3><p>Clear filters or add a new student.</p></div>
+    <div class="pager"><span id="info"></span><div id="pg"></div></div>
+  </div>
+</main>
+
+<div class="mb" id="formModal"><div class="modal">
+  <div class="mh"><h3 id="mTitle">Enroll New Student</h3><button class="x" data-close>&times;</button></div>
+  <form id="form"><div class="mbody">
+    <input type="hidden" id="eId"/>
+    <div class="row"><div class="fgp"><label for="fName">Full Name *</label><input id="fName" required placeholder="Rahul Sharma"/></div>
+    <div class="fgp"><label for="fRoll">Roll Number *</label><input id="fRoll" required placeholder="CS-2024-042"/></div></div>
+    <div class="row"><div class="fgp"><label for="fEmail">Email *</label><input id="fEmail" type="email" required placeholder="rahul@university.edu"/></div>
+    <div class="fgp"><label for="fDp">Department *</label><select id="fDp"></select></div></div>
+    <div class="row"><div class="fgp"><label for="fSem">Semester</label><select id="fSem"></select></div>
+    <div class="fgp"><label for="fGpa">CGPA (0-10) *</label><input id="fGpa" type="number" step="0.01" min="0" max="10" required/></div></div>
+    <div class="row"><div class="fgp"><label for="fAtt">Attendance % *</label><input id="fAtt" type="number" min="0" max="100" required/></div>
+    <div class="fgp"><label for="fFe">Fee Status</label><select id="fFe"><option>Paid</option><option>Pending</option></select></div></div>
+  </div>
+  <div class="mf"><button type="button" class="btn out" data-close>Cancel</button><button type="submit" class="btn pri" id="saveBtn">Add Student</button></div></form>
+</div></div>
+
+<div class="mb" id="viewModal"><div class="modal">
+  <div class="mh"><h3>Student Profile</h3><button class="x" data-close>&times;</button></div>
+  <div class="mbody" id="viewBody"></div>
+</div></div>
+
+<div class="toast" id="toast"><i class="fas fa-check-circle"></i><span id="toastMsg"></span><button id="undo">Undo</button></div>
+<script src="script.js"></script>
+</body>
+</html>
